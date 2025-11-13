@@ -3,8 +3,9 @@ const cors = require("cors");
 
 const app = express();
 
+
 var corsOptions = {
-  origin: "http://localhost:8081"
+  origin: ["http://localhost:8081", "http://localhost:3000"]
 };
 
 app.use(cors(corsOptions));
@@ -21,7 +22,7 @@ const Role = db.role;
 
 // db.sequelize.sync();
 // force: true will drop the table if it already exists
-db.sequelize.sync({force: true}).then(() => {
+db.sequelize.sync({ alter: true }).then(() => {
   console.log('Drop and Resync Database with { force: true }');
   initial();
 });
@@ -41,19 +42,25 @@ app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}.`);
 });
 
-function initial() {
-  Role.create({
-    id: 1,
-    name: "user"
-  });
- 
-  Role.create({
-    id: 2,
-    name: "moderator"
-  });
- 
-  Role.create({
-    id: 3,
-    name: "admin"
-  });
+async function initial() {
+  try {
+    await Role.findOrCreate({
+      where: { id: 1 },
+      defaults: { name: "user" },
+    });
+
+    await Role.findOrCreate({
+      where: { id: 2 },
+      defaults: { name: "moderator" },
+    });
+
+    await Role.findOrCreate({
+      where: { id: 3 },
+      defaults: { name: "admin" },
+    });
+
+    console.log("✅ Roles initialized successfully!");
+  } catch (err) {
+    console.error("❌ Error initializing roles:", err);
+  }
 }
