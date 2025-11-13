@@ -63,3 +63,13 @@ Then, edit `app/config/db.config.js` with correct DB credentials.
 ```
 node server.js
 ```
+
+### Change Dir.
+```
+cd frontend
+```
+Then,
+### Initialization
+```
+npm start
+```
